@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "vip.fuelfinder/fuel-finder-vip",
+  "title": "Fuel Finder VIP",
+  "description": "Live UK petrol, diesel, and HVO forecourt prices plus UK public EV charging hubs and tariffs.",
+  "version": "1.0.1",
+  "websiteUrl": "https://fuelfinder.vip/ai",
+  "repository": {
+    "url": "https://github.com/tadeDm/fuel-finder-vip-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://fuelfinder.vip/assets/brand/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://fuelfinder.vip/assets/brand/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    },
+    {
+      "src": "https://fuelfinder.vip/assets/brand/fuelfinder-vip-icon-light.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "light"
+    },
+    {
+      "src": "https://fuelfinder.vip/assets/brand/fuelfinder-vip-icon-dark.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "dark"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://fuelfinder.vip/mcp"
+    }
+  ]
+}
