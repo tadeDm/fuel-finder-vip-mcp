@@ -1,6 +1,6 @@
 # Fuel Finder VIP — Remote MCP Server
 
-Public **Model Context Protocol (MCP)** server manifest and documentation for **[Fuel Finder VIP](https://fuelfinder.vip)** — live UK petrol, diesel, biodiesel, and HVO forecourt prices alongside public UK EV charging hubs, connector speeds, and VAT-inclusive `p/kWh` tariffs.
+Public **Model Context Protocol (MCP)** server manifest and documentation for **[Fuel Finder VIP](https://fuelfinder.vip)** — live UK petrol, diesel, biodiesel, and HVO forecourt prices, up to 180 days of per-station price history and trend summaries, alongside public UK EV charging hubs, connector speeds, and VAT-inclusive `p/kWh` tariffs.
 
 - **Remote MCP Endpoint (Streamable HTTP):** `https://fuelfinder.vip/mcp`
 - **Authentication:** None required (open, read-only, 60 requests/min per IP)
@@ -71,7 +71,7 @@ All 5 tools are annotated with `readOnlyHint: true`, `destructiveHint: false`, a
 | Tool | Description | Key Parameters |
 | --- | --- | --- |
 | `search_fuel_prices` | Find the cheapest or closest UK petrol, diesel, biodiesel, or HVO forecourts near any UK postcode, town, or street. | `query` *(required)*, `fuel_type` (`E10`, `E5`, `B7_Standard`, `B7_Premium`, `B10`, `HVO`), `radius` (1–50 mi), `limit` (1–50), `sort` (`cheapest`, `closest`, `updated`) |
-| `get_forecourt_details` | Retrieve all fuel prices, UK update timestamps, 7-day opening hours, address, and site amenities for a single station. | `node_id` *(required)* |
+| `get_forecourt_details` | Retrieve all fuel prices, UK update timestamps, up to 180 days of deduplicated price history (`7d`, `14d`, `30d`, `all_available` min/max/avg/net-change summaries + timestamped changes), 7-day opening hours, address, and site amenities for a single station. | `node_id` *(required)*, `history_days` (1–180, default 180) |
 | `search_ev_chargers` | Find public UK EV charging hubs by postcode or town, connector type, minimum kW speed, and VAT-inclusive `p/kWh` tariff. | `query` *(required)*, `connector` (`all`, `CCS`, `Type2`, `CHAdeMO`, `Tesla`), `min_kw` (0–350), `radius` (1–50 mi), `limit` (1–50) |
 | `get_ev_site_details` | Retrieve connector breakdown, kW outputs, tariffs, contactless support, and live OCPI bay availability for a single EV hub. | `site_id` *(required)* |
 | `get_feed_health` | Check GOV.UK fuel sync freshness, active forecourt count, and indexed UK EV charging hub and bay counts. | None (`{}`) |

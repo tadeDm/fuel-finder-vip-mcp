@@ -1,6 +1,6 @@
 ---
 name: fuel-finder-vip
-description: Search live UK forecourt petrol, diesel, and HVO prices, opening hours, amenities, and public UK EV charging hubs via Fuel Finder VIP.
+description: Search live UK forecourt petrol, diesel, and HVO prices, up to 180-day price history and changes, opening hours, amenities, and public UK EV charging hubs via Fuel Finder VIP.
 ---
 
 # Fuel Finder VIP Agent Skill
@@ -18,7 +18,7 @@ Use this skill when looking up live UK petrol, diesel, or HVO fuel prices, stati
 - Search EV Chargers JSON: `GET https://fuelfinder.vip/api/ev/search/M1+1AE/CCS/50/5/10`
 - EV Hub Details JSON: `GET https://fuelfinder.vip/api/ev/site/{site_id}`
 - Geocode Autocomplete JSON: `GET https://fuelfinder.vip/api/geocode/Manchester`
-- Forecourt Details JSON: `GET https://fuelfinder.vip/api/station/{node_id}`
+- Forecourt Details & 180-Day Price History JSON: `GET https://fuelfinder.vip/api/station/{node_id}?history_days=180`
 - Health & Feed Freshness: `GET https://fuelfinder.vip/api/health/json`
 
 ## Model Context Protocol (MCP)
