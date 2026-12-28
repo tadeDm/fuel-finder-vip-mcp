@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "vip.fuelfinder/fuel-finder-vip",
   "title": "Fuel Finder VIP",
-  "description": "Live UK petrol, diesel & HVO prices, 180-day price history, and UK public EV charging hubs.",
-  "version": "1.0.2",
+  "description": "Live UK petrol, diesel & HVO prices, 180d history, market averages, route stops & UK EV hubs.",
+  "version": "1.1.0",
   "websiteUrl": "https://fuelfinder.vip/ai",
   "repository": {
     "url": "https://github.com/tadeDm/fuel-finder-vip-mcp",

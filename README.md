@@ -1,10 +1,10 @@
-# Fuel Finder VIP — Remote MCP Server
+# Fuel Finder VIP Remote MCP Server (v1.1.0)
 
-Public **Model Context Protocol (MCP)** server manifest and documentation for **[Fuel Finder VIP](https://fuelfinder.vip)** — live UK petrol, diesel, biodiesel, and HVO forecourt prices, up to 180 days of per-station price history and trend summaries, alongside public UK EV charging hubs, connector speeds, and VAT-inclusive `p/kWh` tariffs.
+Hosted **Model Context Protocol (MCP)** server manifest and documentation for **[Fuel Finder VIP](https://fuelfinder.vip)** providing live UK petrol, diesel, biodiesel, and HVO forecourt prices, up to 180 days of per-station price history, UK national market benchmarks, retailer and EV network comparisons, detour and trip cost calculations, route stop planning, and public UK EV charging hubs.
 
 - **Remote MCP Endpoint (Streamable HTTP):** `https://fuelfinder.vip/mcp`
-- **Authentication:** None required (open, read-only, 60 requests/min per IP)
-- **Protocol Version:** `2025-03-26` (JSON-RPC 2.0)
+- **Authentication:** None required for all 10 public tools, resources, and prompts (open, read-only, 60 requests/min per IP). Approved account holders can pass an optional `Authorization: Bearer` header for scoped read-only personal tools.
+- **Protocol Versions:** `2025-06-18` (with `structuredContent`) and `2025-03-26` (JSON-RPC 2.0)
 - **Interactive MCP Playground:** [https://fuelfinder.vip/mcp](https://fuelfinder.vip/mcp)
 - **AI Agents Hub:** [https://fuelfinder.vip/ai](https://fuelfinder.vip/ai)
 - **LLMs Index:** [https://fuelfinder.vip/llms.txt](https://fuelfinder.vip/llms.txt)
@@ -14,7 +14,7 @@ Public **Model Context Protocol (MCP)** server manifest and documentation for **
 
 ## Quick Setup
 
-Add the hosted Streamable HTTP endpoint directly to your MCP client — no local installation or API key is required.
+Add the hosted Streamable HTTP endpoint directly to your MCP client with no local installation or API key needed.
 
 ### Claude Desktop / Antigravity / Generic MCP JSON
 
@@ -54,6 +54,24 @@ Add the hosted Streamable HTTP endpoint directly to your MCP client — no local
 }
 ```
 
+### Optional Personal MCP Configuration (Approved Accounts)
+
+Approved users with Personal API access can add an `Authorization` header to unlock scoped read-only access to their own saved garages, vehicles, and preferences:
+
+```json
+{
+  "mcpServers": {
+    "fuel-finder-vip": {
+      "type": "http",
+      "url": "https://fuelfinder.vip/mcp",
+      "headers": {
+        "Authorization": "Bearer ffp_YOUR_PERSONAL_TOKEN"
+      }
+    }
+  }
+}
+```
+
 ### Quick Test with cURL
 
 ```bash
@@ -64,35 +82,60 @@ curl -s -X POST "https://fuelfinder.vip/mcp" \
 
 ---
 
-## Available Tools (All Read-Only)
+## Public Tools (10 Read-Only Tools, Zero Auth)
 
-All 5 tools are annotated with `readOnlyHint: true`, `destructiveHint: false`, and `idempotentHint: true`.
+All public tools carry `readOnlyHint: true`, `destructiveHint: false`, and `idempotentHint: true`, and return both `content` text and typed `structuredContent`.
 
 | Tool | Description | Key Parameters |
 | --- | --- | --- |
-| `search_fuel_prices` | Find the cheapest or closest UK petrol, diesel, biodiesel, or HVO forecourts near any UK postcode, town, or street. | `query` *(required)*, `fuel_type` (`E10`, `E5`, `B7_Standard`, `B7_Premium`, `B10`, `HVO`), `radius` (1–50 mi), `limit` (1–50), `sort` (`cheapest`, `closest`, `updated`) |
-| `get_forecourt_details` | Retrieve all fuel prices, UK update timestamps, up to 180 days of deduplicated price history (`7d`, `14d`, `30d`, `all_available` min/max/avg/net-change summaries + timestamped changes), 7-day opening hours, address, and site amenities for a single station. | `node_id` *(required)*, `history_days` (1–180, default 180) |
-| `search_ev_chargers` | Find public UK EV charging hubs by postcode or town, connector type, minimum kW speed, and VAT-inclusive `p/kWh` tariff. | `query` *(required)*, `connector` (`all`, `CCS`, `Type2`, `CHAdeMO`, `Tesla`), `min_kw` (0–350), `radius` (1–50 mi), `limit` (1–50) |
+| `search_fuel_prices` | Find the cheapest or closest UK petrol, diesel, biodiesel, or HVO forecourts near any UK postcode, town, street, or coordinates. | `query` or `lat`/`lng`, `fuel_type`, `radius` (1 to 50 mi), `limit` (1 to 50), `sort`, `brand`, `supermarket_only`, `exclude_motorway`, `open_now`, `amenities` |
+| `get_forecourt_details` | Retrieve all fuel prices, UK price-change timestamps, up to 180 days of price history and summaries, 7-day opening hours, address, and site amenities. | `node_id` *(required)*, `history_days` (1 to 180), `include_history` (boolean) |
+| `search_ev_chargers` | Find public UK EV charging hubs by postcode, town, or coordinates with connector, kW speed, sort, contactless, 24/7, live availability, and operator filters. | `query` or `lat`/`lng`, `connector`, `min_kw` (0 to 350), `radius`, `limit`, `sort`, `contactless_only`, `open_24_only`, `available_only`, `operator` |
 | `get_ev_site_details` | Retrieve connector breakdown, kW outputs, tariffs, contactless support, and live OCPI bay availability for a single EV hub. | `site_id` *(required)* |
+| `get_uk_fuel_market_summary` | Retrieve live UK national average and lowest pump prices across all fuel grades, the supermarket vs motorway spread, and national EV averages by speed tier. | None (`{}`) |
+| `compare_uk_brands` | Compare UK fuel retailers and supermarkets (Costco, Asda, Tesco, Sainsbury's, Morrisons, BP, Shell, Esso, and more) or drill into one brand's cheapest sites. | `brand`, `supermarkets_only`, `limit` |
+| `compare_ev_networks` | Compare UK EV charging networks by hub count, bays, rapid 50 kW+ coverage, peak kW, and average or lowest p/kWh tariffs. | `network`, `rapid_only`, `limit` |
+| `calculate_fuel_and_ev_cost` | Deterministic UK motoring calculator for per-mile pence cost, full-tank cost, worth-the-detour verdicts, and petrol/diesel vs home/public EV trip comparisons. | `fuel_type`, `fuel_price_ppl`, `mpg`, `tank_litres`, `extra_miles`, `price_saving_ppl`, `distance_miles`, `ev_mi_per_kwh`, `home_ev_pkwh`, `public_ev_pkwh` |
+| `find_stops_along_route` | Find the cheapest off-motorway or corridor petrol/diesel forecourts or rapid/ultra-rapid EV hubs between a UK origin and destination. | `origin` *(required)*, `destination` *(required)*, `mode` (`fuel` or `ev`), `fuel_type`, `connector`, `min_kw`, `corridor_miles`, `exclude_motorway`, `limit` |
 | `get_feed_health` | Check GOV.UK fuel sync freshness, active forecourt count, and indexed UK EV charging hub and bay counts. | None (`{}`) |
 
 ---
 
-## Machine-Readable Discovery Endpoints
+## MCP Resources & Built-In Prompts
 
-- **MCP Server Card (SEP-1649):** `https://fuelfinder.vip/.well-known/mcp/server-card.json`
-- **LLMs Index:** `https://fuelfinder.vip/llms.txt`
-- **Search for Agents (Markdown):** `https://fuelfinder.vip/.well-known/search?q=SW1A+1AA&fuel_type=E10`
-- **OpenAPI 3.1 Schema:** `https://fuelfinder.vip/openapi.json`
-- **API Catalog (RFC 9727):** `https://fuelfinder.vip/.well-known/api-catalog`
-- **Agent Skills Index (RFC v0.2.0):** `https://fuelfinder.vip/.well-known/agent-skills/index.json`
-- **ARD Capability Manifest:** `https://fuelfinder.vip/.well-known/ai-catalog.json`
+### Resources (`resources/list`, `resources/templates/list`, `resources/read`)
+- `fuelfinder://uk/market-snapshot` (`application/json`): Live UK fuel and EV national averages.
+- `fuelfinder://uk/supermarkets` (`application/json`): Live UK supermarket fuel league table.
+- `fuelfinder://uk/ev-networks` (`application/json`): Live UK EV charging network comparison.
+- `fuelfinder://guides/{slug}` (`text/markdown`): 8 UK motoring and EV guides.
+- `fuelfinder://forecourt/{node_id}` (`application/json`): Single forecourt snapshot.
+- `fuelfinder://ev-site/{site_id}` (`application/json`): Single EV charging hub snapshot.
+
+### Prompts (`prompts/list`, `prompts/get`)
+- `cheapest-fillup`: Find cheapest open nearby forecourts, check 30-day price trends, and calculate tank savings.
+- `ev-trip-charge-plan`: Plan rapid and ultra-rapid EV charging stops along a UK route with 20% to 80% charge time and cost estimates.
+- `worth-the-detour`: Compare closest vs cheapest local forecourt and compute net GBP saved after detour fuel burn.
+- `uk-fuel-briefing`: Generate a live UK fuel and EV charging market briefing.
+
+---
+
+## Changelog
+
+### v1.1.0 (2026-12-28)
+- Added 5 new public tools: `get_uk_fuel_market_summary`, `compare_uk_brands`, `compare_ev_networks`, `calculate_fuel_and_ev_cost`, and `find_stops_along_route`.
+- Expanded `search_fuel_prices` (brand, supermarket, non-motorway, open-now, amenities, lat/lng), `search_ev_chargers` (sort, contactless, 24/7, available-only, operator, lat/lng), and `get_forecourt_details` (`include_history`).
+- Added full MCP Resources (`resources/list`, `resources/templates/list`, `resources/read`) and built-in Prompts (`prompts/list`, `prompts/get`).
+- Added MCP `2025-06-18` protocol negotiation and dual `content` + `structuredContent` tool outputs.
+- Added optional scoped Personal MCP API support for approved accounts (`get_my_saved_garages`, `get_my_vehicles`, `get_my_preferences`, and opt-in `lookup_uk_vehicle_mot`).
+
+### v1.0.2
+- Added 180-day per-forecourt price history and 7d/14d/30d trend summaries to `get_forecourt_details` plus UK EV charging hub search and details.
 
 ---
 
 ## Data Sources & Attribution
 
-- **UK Motor Fuel Prices:** Sourced from the official UK Government Fuel Finder Open Data API under the *Motor Fuel Price (Open Data) Regulations 2025* (SI 2025/1356), licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Synced on a rolling 15-minute schedule inside the 30-minute statutory reporting window.
+- **UK Motor Fuel Prices:** Sourced from the official UK Government Fuel Finder Open Data API under the *Motor Fuel Price (Open Data) Regulations 2025* (SI 2025/1356), licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Checked on a rolling 15-minute schedule inside the 30-minute statutory reporting window.
 - **UK EV Charging Hubs:** Sourced daily from [Open Charge Map](https://openchargemap.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) alongside direct UK Charge Point Operator **OCPI 2.2.1** open-data feeds under the *Public Charge Point Regulations 2023* (SI 2023/1168).
 - **Important Notice:** Physical forecourt pump and EV charger screen prices always prevail. Always display reported timestamps alongside retrieved prices.
 
@@ -100,4 +143,4 @@ For full methodology and legal terms, see [https://fuelfinder.vip/data-source/](
 
 ## Support
 
-Questions or higher-volume integration enquiries: `support@fuelfinder.vip`
+Questions or integration enquiries: `support@fuelfinder.vip`
